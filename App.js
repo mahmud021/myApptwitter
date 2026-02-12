@@ -1,5 +1,3 @@
-import {StatusBar} from 'expo-status-bar';
-import {StyleSheet, Text, View} from 'react-native';
 import {NavigationContainer} from "@react-navigation/native";
 import {createStackNavigator} from "@react-navigation/stack";
 import HomeScreen from "./screens/HomeScreen";
@@ -7,7 +5,6 @@ import NewTweetScreen from "./screens/NewTweetScreen";
 import TweetScreen from "./screens/TweetScreen";
 import ProfileScreen from "./screens/ProfileScreen";
 import {createDrawerNavigator} from "@react-navigation/drawer";
-import SettngsScreen from "./screens/SettngsScreen";
 import SettingsScreen from "./screens/SettngsScreen";
 import {createBottomTabNavigator} from "@react-navigation/bottom-tabs";
 import SearchScreen from "./screens/SearchScreen";
@@ -50,7 +47,7 @@ const TabNavigator = () => {
             screenOptions={
                 {
                     headerShown: false,
-                    tabBarShowLabel: false,
+                    tabBarShowLabel: true,
                 }
             }>
             <Tab.Screen
@@ -68,6 +65,11 @@ const TabNavigator = () => {
                                 <FontAwesome5 name="search" size={size} color={color}/>)
                         }}/>
             <Tab.Screen name="Notifications" component={NotificationsScreen}
+                        options={{
+                            tabBarIcon: ({color, size}) => (
+                                <Entypo name="bell" size={24} color="black"/>)
+                        }}/>
+            <Tab.Screen name="settings " component={NotificationsScreen}
                         options={{
                             tabBarIcon: ({color, size}) => (
                                 <Entypo name="bell" size={24} color="black"/>)
