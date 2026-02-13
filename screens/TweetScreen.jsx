@@ -1,6 +1,7 @@
 import React from 'react';
 import {View, Text, StyleSheet, TouchableOpacity, Image} from 'react-native';
 import Entypo from '@expo/vector-icons/Entypo';
+import { EvilIcons } from '@expo/vector-icons';
 
 export default function TweetScreen() {
     return (
@@ -21,6 +22,53 @@ export default function TweetScreen() {
                 <TouchableOpacity>
                     <Entypo name="dots-three-vertical" size={24} color="gray"/>
                 </TouchableOpacity>
+            </View>
+
+            <View style={styles.tweetContentContainer}>
+                <Text style={styles.tweetContent}> Lorem ipsum dolor sit amet consectetur adipisicing elit. Eius
+                    asperiores, vero sapiente aperiam facere amet error itaque sint
+                    ipsam repellat. Lorem ipsum dolor sit amet consectetur adipisicing elit. Eius
+                    asperiores, vero sapiente aperiam facere amet error itaque sint
+                    ipsam repellat.
+                </Text>
+            </View>
+
+            <View style={styles.tweetEngagement}>
+                <View style={[styles.flexRow]}>
+                    <TouchableOpacity>
+                        <EvilIcons
+                            name="heart"
+                            size={22}
+                            color="gray"
+                        />
+                    </TouchableOpacity>
+                    <Text style={styles.tweetEngagementNumber}>628</Text>
+                    <Text style={styles.tweetEngagementLabel}>Retweets</Text>
+                </View>
+
+                <View style={[styles.flexRow, styles.ml4]}>
+                    <TouchableOpacity>
+                        <EvilIcons
+                            name="heart"
+                            size={22}
+                            color="gray"
+                        />
+                    </TouchableOpacity>
+                    <Text style={styles.tweetEngagementNumber}>37</Text>
+                    <Text style={styles.tweetEngagementLabel}>Qoute tweets</Text>
+                </View>
+
+                <View style={[styles.flexRow, styles.ml4]}>
+                    <TouchableOpacity>
+                        <EvilIcons
+                            name="heart"
+                            size={22}
+                            color="gray"
+                        />
+                    </TouchableOpacity>
+                    <Text style={styles.tweetEngagementNumber}>282</Text>
+                    <Text style={styles.tweetEngagementLabel}>Likes</Text>
+                </View>
             </View>
         </View>
     );
@@ -56,7 +104,36 @@ const styles = StyleSheet.create({
     },
     tweetHandle: {
         color: 'gray',
-        marginTop:4,
+        marginTop: 4,
 
-    }
+    },
+    tweetContentContainer: {
+        paddingHorizontal: 10,
+        paddingBottom: 10,
+        borderBottomWidth: 1,
+        borderColor: "#e5e7eb"
+    },
+    tweetContent: {
+        fontSize: 20,
+        lineHeight: 30,
+    },
+    tweetEngagement: {
+        flexDirection: "row",
+        alignItems: "center",
+        paddingVertical: 12,
+        paddingHorizontal: 10,
+    },
+
+    tweetEngagementNumber: {
+        fontWeight: "bold",
+
+    },
+    tweetEngagementLabel: {
+        color: "gray",
+        marginLeft: 6,
+
+    },
+    ml4: {
+        marginLeft: 16,
+    },
 });
