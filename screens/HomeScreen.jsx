@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect, useState} from 'react';
 import {
     View,
     Text,
@@ -9,52 +9,32 @@ import {
     Platform,
 } from 'react-native';
 
-import { EvilIcons } from '@expo/vector-icons';
-import { AntDesign } from '@expo/vector-icons';
+import {EvilIcons} from '@expo/vector-icons';
+import {AntDesign} from '@expo/vector-icons';
+import axios from "axios";
+import {formatDistanceToNow} from "date-fns";
 
-export default function HomeScreen({ navigation }) {
-    const DATA = [
-        {
-            id: '1',
-            title: 'First Item',
-        },
-        {
-            id: '2',
-            title: 'Second Item',
-        },
-        {
-            id: '3',
-            title: 'Third Item',
-        },
-        {
-            id: '4',
-            title: 'Fourth Item',
-        },
-        {
-            id: '5',
-            title: 'Fifth Item',
-        },
-        {
-            id: '6',
-            title: 'Sixth Item',
-        },
-        {
-            id: '7',
-            title: 'Seventh Item',
-        },
-        {
-            id: '8',
-            title: 'Eight Item',
-        },
-        {
-            id: '9',
-            title: 'Ninth Item',
-        },
-        {
-            id: '10',
-            title: 'Tenth Item',
-        },
-    ];
+
+import locale from 'date-fns/locale/en-US'
+import formatDistance from "../Helpers/formatdistance"
+
+export default function HomeScreen({navigation}) {
+
+    const [data, setData] = useState([]);
+
+    useEffect(() => {
+        getAllTweets();
+    }, [])
+
+    async function getAllTweets() {
+        try {
+            const response = await axios.get("http://twitter-clone-backend.test/api/tweets");
+            // console.log(response.data);
+            setData(response.data);
+        } catch (error) {
+            console.log(error);
+        }
+    }
 
     function gotoProfile() {
         navigation.navigate('Profile Screen');
@@ -68,41 +48,47 @@ export default function HomeScreen({ navigation }) {
         navigation.navigate('New Tweet');
     }
 
-    const renderItem = ({ item }) => (
+    const renderItem = ({item: tweet}) => (
         <View style={styles.tweetContainer}>
             <TouchableOpacity onPress={() => gotoProfile()}>
                 <Image
                     style={styles.avatar}
                     source={{
-                        uri: 'https://reactnative.dev/img/tiny_logo.png',
+                        uri: tweet.user.avatar,
                     }}
                 />
             </TouchableOpacity>
-            <View style={{ flex: 1 }}>
+            <View style={{flex: 1}}>
                 <TouchableOpacity
                     style={styles.flexRow}
                     onPress={() => gotoSingleTweet()}
                 >
                     <Text numberOfLines={1} style={styles.tweetName}>
-                        {item.title}
+                        @{tweet.user.name}
                     </Text>
                     <Text numberOfLines={1} style={styles.tweetHandle}>
                         @drehimself
                     </Text>
                     <Text>&middot;</Text>
                     <Text numberOfLines={1} style={styles.tweetHandle}>
-                        9m
-                    </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                    style={styles.tweetContentContainer}
-                    onPress={() => gotoSingleTweet()}
-                >
-                    <Text style={styles.tweetContent}>
-                        Lorem ipsum dolor sit amet consectetur adipisicing elit. Eius
-                        asperiores, vero sapiente aperiam facere amet error itaque sint
-                        ipsam repellat.
-                    </Text>
+                        {/*{formatDistanceToNow(new Date(tweet.created_at), {addSuffix: false})}*/}
+                        {formatDistanceToNow(new Date(tweet.created_at), {
+                                locale: {
+                                    ...locale,
+                                    formatDistance,
+                                }}
+                            )},
+                            </Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                            style={styles.tweetContentContainer}
+                          onPress={() => gotoSingleTweet()}
+                    >
+                        <Text style={styles.tweetContent}>
+                            Lorem ipsum dolor sit amet consectetur adipisicing elit. Eius
+                            asperiores, vero sapiente aperiam facere amet error itaque sint
+                            ipsam repellat.
+                        </Text>
                 </TouchableOpacity>
 
                 <View style={styles.tweetEngagement}>
@@ -111,7 +97,7 @@ export default function HomeScreen({ navigation }) {
                             name="comment"
                             size={22}
                             color="gray"
-                            style={{ marginRight: 2 }}
+                            style={{marginRight: 2}}
                         />
                         <Text style={styles.textGray}>456</Text>
                     </TouchableOpacity>
@@ -120,7 +106,7 @@ export default function HomeScreen({ navigation }) {
                             name="retweet"
                             size={22}
                             color="gray"
-                            style={{ marginRight: 2 }}
+                            style={{marginRight: 2}}
                         />
                         <Text style={styles.textGray}>32</Text>
                     </TouchableOpacity>
@@ -129,7 +115,7 @@ export default function HomeScreen({ navigation }) {
                             name="heart"
                             size={22}
                             color="gray"
-                            style={{ marginRight: 2 }}
+                            style={{marginRight: 2}}
                         />
                         <Text style={styles.textGray}>4,456</Text>
                     </TouchableOpacity>
@@ -138,7 +124,7 @@ export default function HomeScreen({ navigation }) {
                             name={Platform.OS === 'ios' ? 'share-apple' : 'share-google'}
                             size={22}
                             color="gray"
-                            style={{ marginRight: 2 }}
+                            style={{marginRight: 2}}
                         />
                     </TouchableOpacity>
                 </View>
@@ -149,7 +135,7 @@ export default function HomeScreen({ navigation }) {
     return (
         <View style={styles.container}>
             <FlatList
-                data={DATA}
+                data={data}
                 renderItem={renderItem}
                 keyExtractor={item => item.id}
                 ItemSeparatorComponent={() => (
@@ -160,7 +146,7 @@ export default function HomeScreen({ navigation }) {
                 style={styles.floatingButton}
                 onPress={() => gotoNewTweet()}
             >
-                <AntDesign name="plus" size={26} color="white" />
+                <AntDesign name="plus" size={26} color="white"/>
             </TouchableOpacity>
         </View>
     );
