@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, { useEffect, useState } from 'react';
 import {
     View,
     Text,
@@ -7,48 +7,79 @@ import {
     Image,
     TouchableOpacity,
     Platform,
+    ActivityIndicator,
 } from 'react-native';
 
-import {EvilIcons} from '@expo/vector-icons';
-import {AntDesign} from '@expo/vector-icons';
-import axios from "axios";
-import {formatDistanceToNow} from "date-fns";
+import { EvilIcons } from '@expo/vector-icons';
+import { AntDesign } from '@expo/vector-icons';
 
+import { formatDistanceToNowStrict } from 'date-fns';
+import locale from 'date-fns/locale/en-US';
+import formatDistance from '../Helpers/formatdistance';
+import axiosConfig from "../Helpers/axiosConfig";
 
-import locale from 'date-fns/locale/en-US'
-import formatDistance from "../Helpers/formatdistance"
-
-export default function HomeScreen({navigation}) {
-
+export default function HomeScreen({ navigation }) {
     const [data, setData] = useState([]);
+    const [isLoading, setIsLoading] = useState(true);
+    const [isRefreshing, setIsRefreshing] = useState(false);
+    const [page, setPage] = useState(1);
+    const [isAtEndOfScrolling, setIsAtEndOfScrolling] = useState(false);
 
     useEffect(() => {
         getAllTweets();
-    }, [])
+    }, [page]);
 
-    async function getAllTweets() {
-        try {
-            const response = await axios.get("http://twitter-clone-backend.test/api/tweets");
-            // console.log(response.data);
-            setData(response.data);
-        } catch (error) {
-            console.log(error);
-        }
+    function getAllTweets() {
+        axiosConfig
+            .get(`/tweets?page=${page}`)
+            .then(response => {
+                // console.log(response.data);
+                if (page === 1) {
+                    setData(response.data.data);
+                } else {
+                    setData([...data, ...response.data.data]);
+                }
+
+                if (!response.data.next_page_url) {
+                    setIsAtEndOfScrolling(true);
+                }
+
+                setIsLoading(false);
+                setIsRefreshing(false);
+            })
+            .catch(error => {
+                console.log(error);
+                setIsLoading(false);
+                setIsRefreshing(false);
+            });
+    }
+
+    function handleRefresh() {
+        setPage(1);
+        setIsAtEndOfScrolling(false);
+        setIsRefreshing(true);
+        getAllTweets();
+    }
+
+    function handleEnd() {
+        setPage(page + 1);
     }
 
     function gotoProfile() {
         navigation.navigate('Profile Screen');
     }
 
-    function gotoSingleTweet() {
-        navigation.navigate('Tweet Screen');
+    function gotoSingleTweet(tweetId) {
+        navigation.navigate('Tweet Screen', {
+            tweetId: tweetId,
+        });
     }
 
     function gotoNewTweet() {
         navigation.navigate('New Tweet');
     }
 
-    const renderItem = ({item: tweet}) => (
+    const renderItem = ({ item: tweet }) => (
         <View style={styles.tweetContainer}>
             <TouchableOpacity onPress={() => gotoProfile()}>
                 <Image
@@ -58,37 +89,33 @@ export default function HomeScreen({navigation}) {
                     }}
                 />
             </TouchableOpacity>
-            <View style={{flex: 1}}>
+            <View style={{ flex: 1 }}>
                 <TouchableOpacity
                     style={styles.flexRow}
-                    onPress={() => gotoSingleTweet()}
+                    onPress={() => gotoSingleTweet(tweet.id)}
                 >
                     <Text numberOfLines={1} style={styles.tweetName}>
-                        @{tweet.user.name}
+                        {tweet.user.name}
                     </Text>
                     <Text numberOfLines={1} style={styles.tweetHandle}>
-                        @drehimself
+                        @{tweet.user.username}
                     </Text>
                     <Text>&middot;</Text>
                     <Text numberOfLines={1} style={styles.tweetHandle}>
-                        {/*{formatDistanceToNow(new Date(tweet.created_at), {addSuffix: false})}*/}
-                        {formatDistanceToNow(new Date(tweet.created_at), {
-                                locale: {
-                                    ...locale,
-                                    formatDistance,
-                                }}
-                            )},
-                            </Text>
-                            </TouchableOpacity>
-                            <TouchableOpacity
-                            style={styles.tweetContentContainer}
-                          onPress={() => gotoSingleTweet()}
-                    >
-                        <Text style={styles.tweetContent}>
-                            Lorem ipsum dolor sit amet consectetur adipisicing elit. Eius
-                            asperiores, vero sapiente aperiam facere amet error itaque sint
-                            ipsam repellat.
-                        </Text>
+                        {/* {formatDistanceToNowStrict(new Date(tweet.created_at))} */}
+                        {formatDistanceToNowStrict(new Date(tweet.created_at), {
+                            locale: {
+                                ...locale,
+                                formatDistance,
+                            },
+                        })}
+                    </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                    style={styles.tweetContentContainer}
+                    onPress={() => gotoSingleTweet(tweet.id)}
+                >
+                    <Text style={styles.tweetContent}>{tweet.body}</Text>
                 </TouchableOpacity>
 
                 <View style={styles.tweetEngagement}>
@@ -97,7 +124,7 @@ export default function HomeScreen({navigation}) {
                             name="comment"
                             size={22}
                             color="gray"
-                            style={{marginRight: 2}}
+                            style={{ marginRight: 2 }}
                         />
                         <Text style={styles.textGray}>456</Text>
                     </TouchableOpacity>
@@ -106,7 +133,7 @@ export default function HomeScreen({navigation}) {
                             name="retweet"
                             size={22}
                             color="gray"
-                            style={{marginRight: 2}}
+                            style={{ marginRight: 2 }}
                         />
                         <Text style={styles.textGray}>32</Text>
                     </TouchableOpacity>
@@ -115,7 +142,7 @@ export default function HomeScreen({navigation}) {
                             name="heart"
                             size={22}
                             color="gray"
-                            style={{marginRight: 2}}
+                            style={{ marginRight: 2 }}
                         />
                         <Text style={styles.textGray}>4,456</Text>
                     </TouchableOpacity>
@@ -124,7 +151,7 @@ export default function HomeScreen({navigation}) {
                             name={Platform.OS === 'ios' ? 'share-apple' : 'share-google'}
                             size={22}
                             color="gray"
-                            style={{marginRight: 2}}
+                            style={{ marginRight: 2 }}
                         />
                     </TouchableOpacity>
                 </View>
@@ -134,19 +161,32 @@ export default function HomeScreen({navigation}) {
 
     return (
         <View style={styles.container}>
-            <FlatList
-                data={data}
-                renderItem={renderItem}
-                keyExtractor={item => item.id}
-                ItemSeparatorComponent={() => (
-                    <View style={styles.tweetSeparator}></View>
-                )}
-            />
+            {isLoading ? (
+                <ActivityIndicator style={{ marginTop: 8 }} size="large" color="gray" />
+            ) : (
+                <FlatList
+                    data={data}
+                    renderItem={renderItem}
+                    keyExtractor={item => item.id.toString()}
+                    ItemSeparatorComponent={() => (
+                        <View style={styles.tweetSeparator}></View>
+                    )}
+                    refreshing={isRefreshing}
+                    onRefresh={handleRefresh}
+                    onEndReached={handleEnd}
+                    onEndReachedThreshold={0}
+                    ListFooterComponent={() =>
+                        !isAtEndOfScrolling && (
+                            <ActivityIndicator size="large" color="gray" />
+                        )
+                    }
+                />
+            )}
             <TouchableOpacity
                 style={styles.floatingButton}
                 onPress={() => gotoNewTweet()}
             >
-                <AntDesign name="plus" size={26} color="white"/>
+                <AntDesign name="plus" size={26} color="white" />
             </TouchableOpacity>
         </View>
     );

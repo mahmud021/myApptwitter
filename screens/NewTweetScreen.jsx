@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, {useState} from 'react';
 import {
     View,
     Text,
@@ -7,12 +7,25 @@ import {
     Image,
     TextInput,
 } from 'react-native';
+import axiosConfig from "../Helpers/axiosConfig";
 
-export default function NewTweet({ navigation }) {
+export default function NewTweet({navigation}) {
     const [tweet, setTweet] = useState('');
+    const [isLoading, setIsLoading] = useState(true);
 
     function sendTweet() {
-        navigation.navigate('Tab');
+        axiosConfig
+            .post(`/tweets`, {
+                body: tweet,
+            })
+            .then(response => {
+                navigation.navigate('Home1');
+            })
+            .catch(error => {
+                console.log(error);
+                setIsLoading(false);
+            });
+
     }
 
     return (
