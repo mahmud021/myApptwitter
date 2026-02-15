@@ -5,21 +5,28 @@ import {
     StyleSheet,
     TouchableOpacity,
     Image,
-    TextInput,
+    TextInput, ActivityIndicator, Alert,
 } from 'react-native';
 import axiosConfig from "../Helpers/axiosConfig";
 
 export default function NewTweet({navigation}) {
     const [tweet, setTweet] = useState('');
-    const [isLoading, setIsLoading] = useState(true);
+    const [isLoading, setIsLoading] = useState(false);
 
     function sendTweet() {
+        if (tweet.length === 0) {
+            Alert.alert('Tweet cannot be empty');
+            return;
+        }
+        setIsLoading(true);
         axiosConfig
             .post(`/tweets`, {
                 body: tweet,
             })
             .then(response => {
-                navigation.navigate('Home1');
+                navigation.navigate('Tab',{
+                    newTweetAdded:response.data,
+                });
             })
             .catch(error => {
                 console.log(error);
@@ -34,12 +41,21 @@ export default function NewTweet({navigation}) {
                 <Text style={tweet.length > 250 ? styles.textRed : styles.textGray}>
                     Characters left: {280 - tweet.length}
                 </Text>
-                <TouchableOpacity
-                    style={styles.tweetButton}
-                    onPress={() => sendTweet()}
-                >
-                    <Text style={styles.tweetButtonText}>Tweet</Text>
-                </TouchableOpacity>
+
+                <View style={{flexDirection:"row", alignItems:"center"}}>
+                    {isLoading && (
+                        <ActivityIndicator style={{ marginTop: 8 , marginRight:8,}} size="small" color="gray"/>
+
+                    )}
+                    <TouchableOpacity
+                        style={styles.tweetButton}
+                        onPress={() => sendTweet()}
+                        disabled={isLoading}
+                    >
+                        <Text style={styles.tweetButtonText}>Tweet</Text>
+                    </TouchableOpacity>
+                </View>
+
             </View>
 
             <View style={styles.tweetBoxContainer}>

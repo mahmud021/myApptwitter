@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, {useEffect, useState} from 'react';
 import {
     View,
     Text,
@@ -10,15 +10,15 @@ import {
     ActivityIndicator,
 } from 'react-native';
 
-import { EvilIcons } from '@expo/vector-icons';
-import { AntDesign } from '@expo/vector-icons';
+import {EvilIcons} from '@expo/vector-icons';
+import {AntDesign} from '@expo/vector-icons';
 
-import { formatDistanceToNowStrict } from 'date-fns';
+import {formatDistanceToNowStrict} from 'date-fns';
 import locale from 'date-fns/locale/en-US';
 import formatDistance from '../Helpers/formatdistance';
 import axiosConfig from "../Helpers/axiosConfig";
 
-export default function HomeScreen({ navigation }) {
+export default function HomeScreen({navigation, route}) {
     const [data, setData] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const [isRefreshing, setIsRefreshing] = useState(false);
@@ -28,6 +28,31 @@ export default function HomeScreen({ navigation }) {
     useEffect(() => {
         getAllTweets();
     }, [page]);
+
+    useEffect(() => {
+        if (route.params?.newTweetAdded) {
+            getAllTweetsRefresh();
+        }
+    }, [route.params?.newTweetAdded]);
+
+    function getAllTweetsRefresh() {
+        setPage(1);
+        setIsLoading(false)
+        setIsRefreshing(false)
+        axiosConfig
+            .get(`/tweets`)
+            .then(response => {
+                setData(response.data.data);
+                setIsLoading(false);
+                setIsRefreshing(false);
+            })
+            .catch(error => {
+                console.log(error);
+                setIsLoading(false);
+                setIsRefreshing(false);
+            });
+    }
+
 
     function getAllTweets() {
         axiosConfig
@@ -65,8 +90,10 @@ export default function HomeScreen({ navigation }) {
         setPage(page + 1);
     }
 
-    function gotoProfile() {
-        navigation.navigate('Profile Screen');
+    function gotoProfile(userId) {
+        navigation.navigate('Profile Screen', {
+            userId: userId,
+        });
     }
 
     function gotoSingleTweet(tweetId) {
@@ -79,9 +106,9 @@ export default function HomeScreen({ navigation }) {
         navigation.navigate('New Tweet');
     }
 
-    const renderItem = ({ item: tweet }) => (
+    const renderItem = ({item: tweet}) => (
         <View style={styles.tweetContainer}>
-            <TouchableOpacity onPress={() => gotoProfile()}>
+            <TouchableOpacity onPress={() => gotoProfile(tweet.user.id)}>
                 <Image
                     style={styles.avatar}
                     source={{
@@ -89,7 +116,7 @@ export default function HomeScreen({ navigation }) {
                     }}
                 />
             </TouchableOpacity>
-            <View style={{ flex: 1 }}>
+            <View style={{flex: 1}}>
                 <TouchableOpacity
                     style={styles.flexRow}
                     onPress={() => gotoSingleTweet(tweet.id)}
@@ -124,7 +151,7 @@ export default function HomeScreen({ navigation }) {
                             name="comment"
                             size={22}
                             color="gray"
-                            style={{ marginRight: 2 }}
+                            style={{marginRight: 2}}
                         />
                         <Text style={styles.textGray}>456</Text>
                     </TouchableOpacity>
@@ -133,7 +160,7 @@ export default function HomeScreen({ navigation }) {
                             name="retweet"
                             size={22}
                             color="gray"
-                            style={{ marginRight: 2 }}
+                            style={{marginRight: 2}}
                         />
                         <Text style={styles.textGray}>32</Text>
                     </TouchableOpacity>
@@ -142,7 +169,7 @@ export default function HomeScreen({ navigation }) {
                             name="heart"
                             size={22}
                             color="gray"
-                            style={{ marginRight: 2 }}
+                            style={{marginRight: 2}}
                         />
                         <Text style={styles.textGray}>4,456</Text>
                     </TouchableOpacity>
@@ -151,7 +178,7 @@ export default function HomeScreen({ navigation }) {
                             name={Platform.OS === 'ios' ? 'share-apple' : 'share-google'}
                             size={22}
                             color="gray"
-                            style={{ marginRight: 2 }}
+                            style={{marginRight: 2}}
                         />
                     </TouchableOpacity>
                 </View>
@@ -162,7 +189,7 @@ export default function HomeScreen({ navigation }) {
     return (
         <View style={styles.container}>
             {isLoading ? (
-                <ActivityIndicator style={{ marginTop: 8 }} size="large" color="gray" />
+                <ActivityIndicator style={{marginTop: 8}} size="large" color="gray"/>
             ) : (
                 <FlatList
                     data={data}
@@ -177,7 +204,7 @@ export default function HomeScreen({ navigation }) {
                     onEndReachedThreshold={0}
                     ListFooterComponent={() =>
                         !isAtEndOfScrolling && (
-                            <ActivityIndicator size="large" color="gray" />
+                            <ActivityIndicator size="large" color="gray"/>
                         )
                     }
                 />
@@ -186,7 +213,7 @@ export default function HomeScreen({ navigation }) {
                 style={styles.floatingButton}
                 onPress={() => gotoNewTweet()}
             >
-                <AntDesign name="plus" size={26} color="white" />
+                <AntDesign name="plus" size={26} color="white"/>
             </TouchableOpacity>
         </View>
     );
